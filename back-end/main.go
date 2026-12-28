@@ -4,6 +4,8 @@ import (
 	"context"
 	"log"
 	"net/http"
+	"path/filepath"
+	"photos-backend/internal/core"
 	"photos-backend/internal/db"
 	"photos-backend/internal/photos/routes"
 	"time"
@@ -22,6 +24,11 @@ func main() {
 	defer sqlDb.Close()
 
 	routes.Register(mux, sqlDb)
+
+	storageDir := filepath.Clean("./storage")
+	fileServer := http.FileServer(http.Dir(storageDir))
+
+	mux.Handle("GET /storage/", http.StripPrefix("/storage/", core.DisableDirListing(fileServer)))
 
 	server := &http.Server{
 		Addr:         ":8000",

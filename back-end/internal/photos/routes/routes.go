@@ -8,11 +8,78 @@ import (
 	"net/http"
 	"photos-backend/internal/core"
 	"photos-backend/internal/photos/services"
+	"strconv"
+	"time"
 )
+
+const STORAGE_PATH = "Storage/"
 
 func Register(mux *http.ServeMux, sql *sql.DB) {
 	mux.HandleFunc("GET /photos", func(w http.ResponseWriter, r *http.Request) {
 		log.Print("INFO: processing request /photos")
+
+		q := r.URL.Query()
+		rawStart := q.Get("startDate")
+		rawEnd := q.Get("endDate")
+		limit := 20
+
+		if raw := q.Get("limit"); raw != "" {
+			if v, err := strconv.Atoi(raw); err == nil && v > 0 {
+				limit = min(v, 100) // clamp to a safe max
+			}
+		}
+
+		offset := 0
+		if raw := q.Get("offset"); raw != "" {
+			if v, err := strconv.Atoi(raw); err == nil && v >= 0 {
+				offset = v
+			}
+		}
+
+		var start time.Time
+		var end time.Time
+
+		if rawStart != "" {
+			parsed, err := time.Parse("2006-12-01", rawStart)
+			if err != nil {
+				response := &core.ApiError{
+					Status:  http.StatusUnprocessableEntity,
+					Message: "invalid date range",
+				}
+
+				core.WriteJSON(w, response.Status, response)
+			}
+
+			start = parsed
+		}
+
+		if rawEnd != "" {
+			parsed, err := time.Parse("2006-12-01", rawStart)
+			if err != nil {
+				response := &core.ApiError{
+					Status:  http.StatusUnprocessableEntity,
+					Message: "invalid date range",
+				}
+
+				core.WriteJSON(w, response.Status, response)
+			}
+
+			end = parsed
+		}
+
+		pagination := &core.PaginationRequest[core.DateRange]{
+			Offset: offset,
+			Limit:  limit,
+			Filter: core.DateRange{Start: start, End: end},
+		}
+
+		photos, err := services.GetImages(r.Context(), sql, pagination)
+		if err != nil {
+			core.WriteJSON(w, err.Status, err)
+			return
+		}
+
+		core.WriteJSON(w, photos.Status, photos)
 	})
 
 	mux.HandleFunc("POST /photos", func(w http.ResponseWriter, r *http.Request) {
@@ -58,7 +125,7 @@ func Register(mux *http.ServeMux, sql *sql.DB) {
 				continue
 			}
 
-			_, errResponse := services.SaveImageStream(r.Context(), "Storage/", part, sql)
+			_, errResponse := services.SaveImageStream(r.Context(), STORAGE_PATH, part, sql)
 			_ = part.Close()
 
 			if errResponse != nil {
@@ -94,5 +161,4 @@ func Register(mux *http.ServeMux, sql *sql.DB) {
 
 		core.WriteJSON(w, status, response)
 	})
-
 }

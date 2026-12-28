@@ -3,6 +3,7 @@ package repositories
 import (
 	"context"
 	"database/sql"
+	"photos-backend/internal/core"
 	"photos-backend/internal/photos/models"
 	"time"
 )
@@ -14,7 +15,7 @@ CREATE TABLE IF NOT EXISTS photos (
 	created_at TEXT NOT NULL
 );
 `
-func SavePhotoInfo(ctx context.Context, sqlDB *sql.DB, photo *models.Photo) error {
+func Save(ctx context.Context, sqlDB *sql.DB, photo *models.Photo) error {
 	_, err := sqlDB.ExecContext(
 		ctx,
 		`INSERT INTO photos (id, path, created_at)
@@ -22,4 +23,74 @@ func SavePhotoInfo(ctx context.Context, sqlDB *sql.DB, photo *models.Photo) erro
 		photo.Id, photo.Path, photo.CreatedAt.Format(time.RFC3339),
 	)
 	return err
+}
+
+func GetAll(
+	ctx context.Context,
+	pagination *core.PaginationRequest[core.DateRange],
+	sqlDB *sql.DB,
+) ([]models.Photo, error) {
+	query := `
+		SELECT id, path, created_at
+		FROM photos
+		WHERE 1=1
+	`
+	args := make([]any, 0, 4)
+
+	if pagination != nil {
+		if !pagination.Filter.Start.IsZero() {
+			query += " AND created_at >= ?"
+			args = append(args, pagination.Filter.Start.UTC().Format(time.RFC3339))
+		}
+		if !pagination.Filter.End.IsZero() {
+			query += " AND created_at <= ?"
+			args = append(args, pagination.Filter.End.UTC().Format(time.RFC3339))
+		}
+	}
+
+	query += " ORDER BY created_at DESC"
+
+	limit := 20
+	offset := 0
+	if pagination != nil {
+		if pagination.Limit > 0 {
+			limit = pagination.Limit
+		}
+		if pagination.Offset > 0 {
+			offset = pagination.Offset
+		}
+	}
+
+	query += " LIMIT ? OFFSET ?"
+	args = append(args, limit, offset)
+
+	rows, err := sqlDB.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	photos := make([]models.Photo, 0)
+	for rows.Next() {
+		var (
+			photo     models.Photo
+			createdAt string
+		)
+		if err := rows.Scan(&photo.Id, &photo.Path, &createdAt); err != nil {
+			return nil, err
+		}
+
+		parsed, err := time.Parse(time.RFC3339, createdAt)
+		if err != nil {
+			return nil, err
+		}
+		photo.CreatedAt = parsed
+		photos = append(photos, photo)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return photos, nil
 }

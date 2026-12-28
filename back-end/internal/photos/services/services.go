@@ -21,6 +21,35 @@ import (
 	"github.com/google/uuid"
 )
 
+func GetImages(
+	ctx context.Context,
+	database *sql.DB,
+	pagination *core.PaginationRequest[core.DateRange],
+) (*core.ApiResponse[[]models.PhotoResponse], *core.ApiError) {
+	rawList, err := repositories.GetAll(ctx, pagination, database)
+	if err != nil {
+		return nil, &core.ApiError{
+			Status:  http.StatusUnprocessableEntity,
+			Message: "unable to fetch photo's informations",
+		}
+	}
+
+	photoList := make([]models.PhotoResponse, 0, len(rawList))
+	for _, p := range rawList {
+		photo := p.ToPhotoRequest()
+		if photo != nil {
+			photoList = append(photoList, *photo)
+		}
+	}
+
+	response := &core.ApiResponse[[]models.PhotoResponse]{
+		Status: http.StatusOK,
+		Data:   photoList,
+	}
+
+	return response, nil
+}
+
 func SaveImageStream(
 	ctx context.Context,
 	storageDir string,
@@ -98,7 +127,7 @@ func SaveImageStream(
 	}
 
 	photoInfo := models.NewPhoto(id, relPath)
-	if err := repositories.SavePhotoInfo(ctx, database, photoInfo); err != nil {
+	if err := repositories.Save(ctx, database, photoInfo); err != nil {
 		_ = os.Remove(fullPath)
 		log.Printf("ERROR: saving photo metadata: %v", err)
 		return nil, &core.ApiError{

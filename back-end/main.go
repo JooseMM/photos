@@ -53,9 +53,14 @@ func main() {
 		port = "8000"
 	}
 
+	handler := core.CorsMiddleware(
+		[]string{"http://localhost:3000"},
+		mux,
+	)
+
 	server := &http.Server{
 		Addr:         ":" + port,
-		Handler:      mux,
+		Handler:      handler,
 		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,
 		IdleTimeout:  60 * time.Second,

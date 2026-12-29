@@ -15,7 +15,7 @@ type Photo struct {
 type PhotoResponse struct {
 	Id        string    `json:"id"`
 	Url       string    `json:"url"`
-	CreatedAt time.Time `json:"takenAt"`
+	CreatedAt time.Time `json:"createdAt"`
 }
 
 func (p *Photo) ToPhotoRequest() *PhotoResponse {

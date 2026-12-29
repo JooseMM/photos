@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Space-Grotesk";
+  src: url("./assets/fonts/space-grotesk/space-grotesk-bold.ttf");
+  font-weight: 700;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Space-Grotesk";
+  src: url("./assets/fonts/space-grotesk/space-grotesk-semibold.ttf");
+  font-weight: 600;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Space-Mono";
+  src: url("./assets/fonts/space-mono/space-mono-regular.ttf");
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Instrument-Sans";
+  src: url("./assets/fonts/instrument-sans/instrument-sans-variable.ttf");
+  font-style: normal;
+}
+
+@theme {
+  /* general */
+  --color-primary-dark: #396286;
+  --color-primary-light: #a4cdf6;
+  --color-secondary: #526170;
+  --color-tertiary: #5d5b85;
+
+  /* fonts */
+  --color-primary-foreground: #2d333a;
+
+  --font-display: "Space-Grotesk";
+  --font-mono: "Space-Mono";
+  --font-sans: "Instrument-Sans";
+
+  /* Surface */
+  --color-primary-surface: #f8f9fe;
+  --color-secondary-surface: #ebeef5;
+
+  /* UI */
+  --color-primary-outline: #757b83;
+  --color-secondary-outline: #adb2bb;
+}
+
+progress {
+  border-radius: 7px;
+  width: 100%;
+  height: 6px;
+}
+
+progress::-webkit-progress-bar {
+  background-color: #ebeef5;
+}
+
+progress::-moz-progress-bar,
+progress::-webkit-progress-value {
+  border-radius: 2px;
+  background-color: var(--color-primary-dark);
+}

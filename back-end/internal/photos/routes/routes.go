@@ -22,18 +22,18 @@ func Register(mux *http.ServeMux, sql *sql.DB) {
 		q := r.URL.Query()
 		rawStart := q.Get("startDate")
 		rawEnd := q.Get("endDate")
-		limit := 20
 
+		limit := 20
 		if raw := q.Get("limit"); raw != "" {
 			if v, err := strconv.Atoi(raw); err == nil && v > 0 {
-				limit = min(v, 100) // clamp to a safe max
+				limit = min(v, 100)
 			}
 		}
 
 		offset := 0
 		if raw := q.Get("offset"); raw != "" {
 			if v, err := strconv.Atoi(raw); err == nil && v >= 0 {
-				offset = v
+				offset = v * limit
 			}
 		}
 

@@ -3,7 +3,6 @@ package routes
 import (
 	"database/sql"
 	"errors"
-	"github.com/google/uuid"
 	"io"
 	"log"
 	"net/http"
@@ -12,6 +11,8 @@ import (
 	"photos-backend/internal/photos/services"
 	"strconv"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 func Register(mux *http.ServeMux, sql *sql.DB) {
@@ -178,14 +179,21 @@ func Register(mux *http.ServeMux, sql *sql.DB) {
 			return
 		}
 
-		id, err := uuid.Parse(rawId)
-		if err != nil {
+		id, parseErr := uuid.Parse(rawId)
+		if parseErr != nil {
 			response := &core.ApiError{
 				Status:  http.StatusBadRequest,
 				Message: "invalid photo id",
 			}
-			log.Printf("ERROR trying to delete a photo: ", err)
+			log.Printf("ERROR trying to delete a photo: %v", parseErr)
 			core.WriteJSON(w, response.Status, response)
+			return
+		}
+
+		idStr := id.String()
+		err := services.DeleteImage(r.Context(), &idStr, sql)
+		if err != nil {
+			core.WriteJSON(w, err.Status, err)
 			return
 		}
 

@@ -52,11 +52,10 @@ func GetImages(
 
 func DeleteImage(
 	ctx context.Context,
-	storageDir *string,
 	id *string,
 	database *sql.DB,
 ) *core.ApiError {
-	found, err := repositories.GetById(ctx, id, database)
+	photo, err := repositories.GetById(ctx, id, database)
 	if err != nil {
 		return &core.ApiError{
 			Status:  http.StatusNotFound,
@@ -69,7 +68,7 @@ func DeleteImage(
 		log.Panic("missing STORAGE_PATH enviroment variable")
 	}
 
-	fullPath := filepath.Join(storagePath, found.Path)
+	fullPath := filepath.Join(storagePath, photo.Path)
 	if err := os.Remove(fullPath); err != nil {
 		return &core.ApiError{
 			Status:  http.StatusInternalServerError,
@@ -77,7 +76,7 @@ func DeleteImage(
 		}
 	}
 
-	return nil
+	return repositories.DeleteById(ctx, id, database)
 }
 
 func SaveImageStream(

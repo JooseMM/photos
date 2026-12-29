@@ -3,6 +3,8 @@ package repositories
 import (
 	"context"
 	"database/sql"
+	"log"
+	"net/http"
 	"photos-backend/internal/core"
 	"photos-backend/internal/photos/models"
 	"time"
@@ -121,4 +123,33 @@ func GetById(
 	photo.CreatedAt = parsed
 
 	return &photo, nil
+}
+
+func DeleteById(
+	ctx context.Context,
+	id *string,
+	sqlDB *sql.DB,
+) *core.ApiError {
+	query := `
+		DELETE FROM photos WHERE id=?
+	`
+	res, err := sqlDB.ExecContext(ctx, query, id)
+	if err != nil {
+		log.Printf("ERROR unable to remove row of ID %s: %v", *id, err)
+		return &core.ApiError{
+			Status:  http.StatusInternalServerError,
+			Message: "unable to remove row in database.",
+		}
+	}
+
+	count, err := res.RowsAffected()
+	if err != nil || count < 1 {
+		log.Printf("ERROR unable to remove row of ID %s: %v", *id, err)
+		return &core.ApiError{
+			Status:  http.StatusInternalServerError,
+			Message: "unable to remove row in database.",
+		}
+	}
+
+	return nil
 }

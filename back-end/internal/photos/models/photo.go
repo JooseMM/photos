@@ -1,25 +1,36 @@
 package models
 
-import "time"
+import (
+	"os"
+	"path/filepath"
+	"time"
+)
 
 type Photo struct {
-	Id        string    `json:"id"`
-	Path      string    `json:"path"`
-	CreatedAt time.Time `json:"createdAt"`
+	Id        string
+	Path      string
+	CreatedAt time.Time
 }
 
 type PhotoResponse struct {
 	Id        string    `json:"id"`
 	Url       string    `json:"url"`
-	CreatedAt time.Time `json:"createdAt"`
+	CreatedAt time.Time `json:"takenAt"`
 }
 
 func (p *Photo) ToPhotoRequest() *PhotoResponse {
-	const HOST = "http://localhost:8000"
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8000"
+	}
+
+	HOST := "http://localhost:" + port + "/storage"
+
+	path := filepath.ToSlash(p.Path)
 
 	return &PhotoResponse{
 		Id:        p.Id,
-		Url:       HOST + "/" + p.Path,
+		Url:       HOST + "/" + path,
 		CreatedAt: p.CreatedAt,
 	}
 }

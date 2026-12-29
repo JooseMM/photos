@@ -6,13 +6,12 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"os"
 	"photos-backend/internal/core"
 	"photos-backend/internal/photos/services"
 	"strconv"
 	"time"
 )
-
-const STORAGE_PATH = "Storage/"
 
 func Register(mux *http.ServeMux, sql *sql.DB) {
 	mux.HandleFunc("GET /photos", func(w http.ResponseWriter, r *http.Request) {
@@ -125,7 +124,12 @@ func Register(mux *http.ServeMux, sql *sql.DB) {
 				continue
 			}
 
-			_, errResponse := services.SaveImageStream(r.Context(), STORAGE_PATH, part, sql)
+			storagePath := os.Getenv("STORAGE_PATH")
+			if storagePath == "" {
+				log.Panic("missing STORAGE_PATH enviroment variable")
+			}
+
+			_, errResponse := services.SaveImageStream(r.Context(), storagePath, part, sql)
 			_ = part.Close()
 
 			if errResponse != nil {

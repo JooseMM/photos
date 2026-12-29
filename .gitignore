@@ -1,0 +1,15 @@
+# backend
+./back-end/data/photos.db
+./back-end/storage/
+
+# Binaries and build output
+./back-end/*.exe
+./back-end/*.exe~
+./back-end/*.dll
+./back-end/*.so
+./back-end/*.dylib
+./back-end/*.test
+./back-end/*.out
+./back-end/bin/
+./back-end/dist/
+./back-end/build/

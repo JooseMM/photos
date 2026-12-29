@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS photos (
 	created_at TEXT NOT NULL
 );
 `
+
 func Save(ctx context.Context, sqlDB *sql.DB, photo *models.Photo) error {
 	_, err := sqlDB.ExecContext(
 		ctx,
@@ -93,4 +94,31 @@ func GetAll(
 	}
 
 	return photos, nil
+}
+
+func GetById(
+	ctx context.Context,
+	id *string,
+	sqlDB *sql.DB,
+) (*models.Photo, error) {
+	query := `
+		SELECT id, path, created_at
+		FROM photos
+		WHERE id=?
+	`
+	rows := sqlDB.QueryRowContext(ctx, query, id)
+
+	var photo models.Photo
+	var createdAt string
+	if err := rows.Scan(&photo.Id, &photo.Path, &createdAt); err != nil {
+		return nil, err
+	}
+
+	parsed, err := time.Parse(time.RFC3339, createdAt)
+	if err != nil {
+		return nil, err
+	}
+	photo.CreatedAt = parsed
+
+	return &photo, nil
 }

@@ -3,6 +3,7 @@ package routes
 import (
 	"database/sql"
 	"errors"
+	"github.com/google/uuid"
 	"io"
 	"log"
 	"net/http"
@@ -164,5 +165,30 @@ func Register(mux *http.ServeMux, sql *sql.DB) {
 		}
 
 		core.WriteJSON(w, status, response)
+	})
+
+	mux.HandleFunc("DELETE /photos/:id", func(w http.ResponseWriter, r *http.Request) {
+		rawId := r.PathValue("id")
+		if rawId == "" {
+			response := &core.ApiError{
+				Status:  http.StatusBadRequest,
+				Message: "missing photo id",
+			}
+			core.WriteJSON(w, response.Status, response)
+			return
+		}
+
+		id, err := uuid.Parse(rawId)
+		if err != nil {
+			response := &core.ApiError{
+				Status:  http.StatusBadRequest,
+				Message: "invalid photo id",
+			}
+			log.Printf("ERROR trying to delete a photo: ", err)
+			core.WriteJSON(w, response.Status, response)
+			return
+		}
+
+		w.WriteHeader(http.StatusNoContent)
 	})
 }

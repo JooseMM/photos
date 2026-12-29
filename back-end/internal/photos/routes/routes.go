@@ -168,7 +168,7 @@ func Register(mux *http.ServeMux, sql *sql.DB) {
 		core.WriteJSON(w, status, response)
 	})
 
-	mux.HandleFunc("DELETE /photos/:id", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("DELETE /photos/{id}", func(w http.ResponseWriter, r *http.Request) {
 		rawId := r.PathValue("id")
 		if rawId == "" {
 			response := &core.ApiError{

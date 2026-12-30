@@ -1,6 +1,7 @@
 # backend
 ./back-end/data/photos.db
-./back-end/storage/
+./back-end/.env
+./storage/
 
 # Binaries and build output
 ./back-end/*.exe

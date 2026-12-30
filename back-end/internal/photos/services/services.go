@@ -131,7 +131,8 @@ func SaveImageStream(
 		_ = os.Remove(tmpName)
 	}
 
-	if _, err = io.Copy(tmp, reader); err != nil {
+	sizeBytes, err := io.Copy(tmp, reader)
+	if err != nil {
 		cleanup()
 		if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
 			return nil, &core.ApiError{
@@ -155,7 +156,7 @@ func SaveImageStream(
 		return nil, &core.ApiError{Message: "storage error", Status: http.StatusInternalServerError}
 	}
 
-	photoInfo := models.NewPhoto(id, relPath)
+	photoInfo := models.NewPhoto(id, relPath, sizeBytes, ext)
 	if err := repositories.Save(ctx, database, photoInfo); err != nil {
 		_ = os.Remove(fullPath)
 		log.Printf("ERROR: saving photo metadata: %v", err)

@@ -14,6 +14,8 @@ const Schema = `
 CREATE TABLE IF NOT EXISTS photos (
 	id TEXT PRIMARY KEY,
 	path TEXT NOT NULL,
+	size_mb 
+	format TEXT NOT NULL,
 	created_at TEXT NOT NULL
 );
 `

@@ -9,6 +9,8 @@ import (
 type Photo struct {
 	Id        string
 	Path      string
+	SizeMb    float32
+	Format    string
 	CreatedAt time.Time
 }
 

@@ -8,6 +8,7 @@ import {
   type DateRange,
 } from "./models/chip.models";
 import type { ApiResponse, PhotoResponse } from "./models/response.models";
+import { groupPhotosByDate, photoAdapter } from "./adapters/photos.adapter";
 
 function getCurrentMonthRange(): DateRange {
   const now = new Date();
@@ -47,8 +48,10 @@ export function HomePage() {
         }
 
         const response = await fetch(url);
-        const rawPhotos: ApiResponse<PhotoResponse[]> = await response.json();
-        console.log(rawPhotos);
+        const rawBody: ApiResponse<PhotoResponse[]> = await response.json();
+        const photos = rawBody.data.map(photoAdapter);
+        const photoGroup = groupPhotosByDate(photos);
+        console.log(photoGroup);
       } catch (e: unknown) {
         if (e instanceof Error) {
           if (e.name === "AbortError") return;

@@ -8,8 +8,9 @@ import {
 
 interface Props {
   onSelectChip: (id: number) => void;
+  className?: string;
 }
-export function TimeFilter({ onSelectChip }: Props) {
+export function TimeFilter({ onSelectChip, className }: Props) {
   const [chipId, setChipId] = useState(ALL_DATES);
 
   const chipList: ChipItem[] = [
@@ -24,7 +25,9 @@ export function TimeFilter({ onSelectChip }: Props) {
   };
 
   return (
-    <ul className="flex gap-x-2 px-4 py-3 font-sans font-medium">
+    <ul
+      className={`flex gap-x-2 px-4 py-3 font-sans font-medium ${className ?? ""}`}
+    >
       {chipList.map(({ label, id }) => (
         <li
           key={id}

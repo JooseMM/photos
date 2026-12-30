@@ -36,6 +36,7 @@
 
   /* fonts */
   --color-primary-foreground: #2d333a;
+  --color-secondary-foreground: #5A6067;
 
   --font-display: "Space-Grotesk";
   --font-mono: "Space-Mono";
@@ -48,6 +49,13 @@
   /* UI */
   --color-primary-outline: #757b83;
   --color-secondary-outline: #adb2bb;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
 }
 
 progress {

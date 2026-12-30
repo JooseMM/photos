@@ -1,10 +1,13 @@
 interface Props {
   usedGB: number;
   totalGB: number;
+  className?: string;
 }
-export function UsageBar({ usedGB, totalGB }: Props) {
+export function UsageBar({ usedGB, totalGB, className }: Props) {
   return (
-    <article className="flex flex-col gap-y-2 w-full px-4 py-2 bg-primary-surface border-b border-secondary-outline">
+    <article
+      className={`flex flex-col gap-y-2 w-full px-4 py-2 bg-primary-surface border-b border-secondary-outline ${className}`}
+    >
       <div className="flex justify-between font-mono flex-wrap text-sm">
         <p className="text-primary-foreground/80 text-nowrap leading-4">
           {usedGB.toFixed(1)} / {totalGB.toFixed(1)} GB{" "}

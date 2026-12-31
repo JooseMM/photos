@@ -168,6 +168,38 @@ func Register(mux *http.ServeMux, sql *sql.DB) {
 		core.WriteJSON(w, status, response)
 	})
 
+	mux.HandleFunc("GET /photos/{id}", func(w http.ResponseWriter, r *http.Request) {
+		rawId := r.PathValue("id")
+		if rawId == "" {
+			response := &core.ApiError{
+				Status:  http.StatusBadRequest,
+				Message: "missing photo id",
+			}
+			core.WriteJSON(w, response.Status, response)
+			return
+		}
+
+		id, parseErr := uuid.Parse(rawId)
+		if parseErr != nil {
+			response := &core.ApiError{
+				Status:  http.StatusBadRequest,
+				Message: "invalid photo id",
+			}
+			log.Printf("ERROR trying to delete a photo: %v", parseErr)
+			core.WriteJSON(w, response.Status, response)
+			return
+		}
+
+		idStr := id.String()
+		p, err := services.GetSingleImage(r.Context(), &idStr, sql)
+		if err != nil {
+			core.WriteJSON(w, err.Status, err)
+			return
+		}
+
+		core.WriteJSON(w, p.Status, p)
+	})
+
 	mux.HandleFunc("DELETE /photos/{id}", func(w http.ResponseWriter, r *http.Request) {
 		rawId := r.PathValue("id")
 		if rawId == "" {

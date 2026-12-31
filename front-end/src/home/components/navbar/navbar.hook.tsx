@@ -26,8 +26,7 @@ export function useNavbar({
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
   const handleClick = () => {
-     updateUploadProgress(0);
-    // fileInputRef.current?.click();
+    fileInputRef.current?.click();
   };
 
   const handleUploadFiles = async (

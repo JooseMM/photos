@@ -50,6 +50,26 @@ func GetImages(
 	return response, nil
 }
 
+func GetSingleImage(
+	ctx context.Context,
+	id *string,
+	database *sql.DB,
+) (*core.ApiResponse[models.PhotoResponse], *core.ApiError) {
+	photo, err := repositories.GetById(ctx, id, database)
+	if err != nil {
+		return nil, &core.ApiError{
+			Status:  http.StatusNotFound,
+			Message: "No photo found with ID: " + *id,
+		}
+	}
+
+	return &core.ApiResponse[models.PhotoResponse]{
+		Status:  http.StatusOK,
+		Data:    *photo.ToPhotoRequest(),
+		Message: "item found successfully",
+	}, nil
+}
+
 func DeleteImage(
 	ctx context.Context,
 	id *string,

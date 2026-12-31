@@ -14,7 +14,7 @@ const Schema = `
 CREATE TABLE IF NOT EXISTS photos (
 	id TEXT PRIMARY KEY,
 	path TEXT NOT NULL,
-	size_mb 
+	size_mb INTEGER NOT NULL,
 	format TEXT NOT NULL,
 	created_at TEXT NOT NULL
 );
@@ -23,9 +23,9 @@ CREATE TABLE IF NOT EXISTS photos (
 func Save(ctx context.Context, sqlDB *sql.DB, photo *models.Photo) error {
 	_, err := sqlDB.ExecContext(
 		ctx,
-		`INSERT INTO photos (id, path, created_at)
-		 VALUES (?, ?, ?)`,
-		photo.Id, photo.Path, photo.CreatedAt.Format(time.RFC3339),
+		`INSERT INTO photos (id, path, size_mb, format, created_at)
+		 VALUES (?, ?, ?, ?, ?)`,
+		photo.Id, photo.Path, photo.SizeBytes, photo.Format, photo.CreatedAt.Format(time.RFC3339),
 	)
 	return err
 }
@@ -36,7 +36,7 @@ func GetAll(
 	sqlDB *sql.DB,
 ) ([]models.Photo, error) {
 	query := `
-		SELECT id, path, created_at
+		SELECT id, path, size_mb, format, created_at
 		FROM photos
 		WHERE 1=1
 	`
@@ -81,7 +81,13 @@ func GetAll(
 			photo     models.Photo
 			createdAt string
 		)
-		if err := rows.Scan(&photo.Id, &photo.Path, &createdAt); err != nil {
+		if err := rows.Scan(
+			&photo.Id,
+			&photo.Path,
+			&photo.SizeBytes,
+			&photo.Format,
+			&createdAt,
+		); err != nil {
 			return nil, err
 		}
 
@@ -106,7 +112,7 @@ func GetById(
 	sqlDB *sql.DB,
 ) (*models.Photo, error) {
 	query := `
-		SELECT id, path, created_at
+		SELECT id, path, size_mb, format, created_at
 		FROM photos
 		WHERE id=?
 	`
@@ -114,7 +120,13 @@ func GetById(
 
 	var photo models.Photo
 	var createdAt string
-	if err := rows.Scan(&photo.Id, &photo.Path, &createdAt); err != nil {
+	if err := rows.Scan(
+		&photo.Id,
+		&photo.Path,
+		&photo.SizeBytes,
+		&photo.Format,
+		&createdAt,
+	); err != nil {
 		return nil, err
 	}
 

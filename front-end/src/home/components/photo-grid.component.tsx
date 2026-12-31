@@ -1,16 +1,17 @@
 import { Link } from "react-router";
 import type { PhotoGroupItem } from "../models/photo.models";
+import { Loader } from "lucide-react";
 
 interface Props {
   photoGroup: PhotoGroupItem[];
-  isLoading: boolean;
+  isLoadingPhotos: boolean;
 }
-export function PhotoGrid({ photoGroup, isLoading }: Props) {
+export function PhotoGrid({ photoGroup, isLoadingPhotos }: Props) {
   return (
-    <section>
+    <ul className="flex flex-col gap-2 pt-1 pb-4">
       {photoGroup.map((g) =>
         g ? (
-          <div key={g.key} className="flex flex-col gap-2 font-mono">
+          <li key={g.key} className="flex flex-col gap-2 font-mono">
             <div className="flex justify-between items-baseline px-4 | lg:justify-normal lg:gap-x-10">
               <p className="font-semibold capitalize text-lg">/{g.label}</p>
               <p className="text-sm text-primary-foreground/80">
@@ -29,10 +30,18 @@ export function PhotoGrid({ photoGroup, isLoading }: Props) {
                 </li>
               ))}
             </ul>
-          </div>
+          </li>
         ) : null,
       )}
-      {isLoading && <p>Loading more pictures...</p>}
-    </section>
+      {isLoadingPhotos && (
+        <li className="flex justify-center items-center w-full text-secondary-foreground mt-4">
+          <Loader
+            className="animate-spin"
+            size={40}
+            style={{ animationDuration: "1.5s" }}
+          />
+        </li>
+      )}
+    </ul>
   );
 }

@@ -6,7 +6,7 @@ interface Props {
 export function UsageBar({ usedGB, totalGB, className }: Props) {
   return (
     <article
-      className={`flex flex-col gap-y-2 w-full px-4 py-2 bg-primary-surface border-b border-secondary-outline ${className}`}
+      className={`flex flex-col gap-y-2 w-full px-4 py-2 border-b border-secondary-outline ${className}`}
     >
       <div className="flex justify-between font-mono flex-wrap text-sm">
         <p className="text-primary-foreground/80 text-nowrap leading-4">

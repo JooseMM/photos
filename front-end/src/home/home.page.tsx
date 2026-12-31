@@ -1,116 +1,55 @@
-import { useEffect, useState } from "react";
-import { Navbar } from "./components/navbar.component";
+import { Navbar } from "./components/navbar/navbar.component";
 import { TimeFilter } from "./components/time-filter.component";
 import { UsageBar } from "./components/usage-bar.component";
-import {
-  CURRENT_MONTH,
-  CUSTOM_RANGE,
-  type DateRange,
-} from "./models/chip.models";
-import { groupPhotosByDate, photoAdapter } from "./adapters/photos.adapter";
-import type { ApiResponse } from "./models/response.models";
-import type { PhotoGroupItem, PhotoResponse } from "./models/photo.models";
 import { PhotoGrid } from "./components/photo-grid.component";
 import { Images, Upload } from "lucide-react";
-
-function getCurrentMonthRange(): DateRange {
-  const now = new Date();
-
-  const start = new Date(now.getFullYear(), now.getMonth(), 1);
-  const end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
-
-  return {
-    start,
-    end,
-  };
-}
+import { UploadProgress } from "./components/upload-progress.component";
+import { useHomePage } from "./home.hook";
 
 export function HomePage() {
-  const [photoQuery, setPhotoQuery] = useState<{
-    range?: DateRange;
-    version: number;
-  }>({ version: 1 });
-  const [isLoading, setIsLoading] = useState(false);
-  const [_err, setErr] = useState<string | undefined>(undefined);
-  const [photoGroup, setPhotoGroup] = useState<PhotoGroupItem[]>([]);
+  const {
+    isLoadingPhotos,
+    uploadProgress,
+    showProgress,
+    photoGroup,
 
-  const handleFilesSave = () => {
-    setPhotoQuery(({ range, version }) => ({ range, version: version + 1 }));
-  };
-
-  useEffect(() => {
-    const controller = new AbortController();
-    console.log(photoQuery);
-    setIsLoading(true);
-    setErr(undefined);
-
-    async function getPhotos() {
-      try {
-        const url = new URL("photos", "http://localhost:8000");
-
-        if (photoQuery?.range) {
-          const { start, end } = photoQuery.range;
-
-          const startStr = start.toISOString().split("T")[0];
-          startStr && url.searchParams.set("start", startStr);
-
-          const endStr = end.toISOString().split("T")[0];
-          endStr && url.searchParams.set("end", endStr);
-        }
-
-        const response = await fetch(url);
-        const rawBody: ApiResponse<PhotoResponse[]> = await response.json();
-        const photos = rawBody.data.map(photoAdapter);
-        const photoGroup = groupPhotosByDate(photos);
-
-        setPhotoGroup(photoGroup);
-        setErr(undefined);
-      } catch (e: unknown) {
-        if (e instanceof Error) {
-          if (e.name === "AbortError") return;
-          setErr(e instanceof Error ? e.message : "Failed to load photos");
-        }
-        console.log(e);
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    getPhotos();
-    return () => controller.abort();
-  }, [photoQuery]);
-
-  const onSelectChip = (id: number) => {
-    if (id === CUSTOM_RANGE) {
-      // Open popup
-      return;
-    }
-
-    setPhotoQuery(({ version }) => ({
-      range: id === CURRENT_MONTH ? getCurrentMonthRange() : undefined,
-      version: version + 1,
-    }));
-  };
+    handleChipSelection,
+    updateUploadProgress,
+    changeShowProgress,
+    handleFilesSave,
+  } = useHomePage();
 
   return (
-    <div className="h-full w-full overflow-x-clip">
-      <Navbar totalStorageGB={100} onFilesSave={handleFilesSave} />
+    <div className="flex flex-col overflow-x-clip bg-primary-surface ">
+      <Navbar
+        totalStorageGB={100}
+        onFilesSaved={handleFilesSave}
+        updateUploadProgress={updateUploadProgress}
+      />
       <UsageBar usedGB={17} totalGB={100} />
-      <TimeFilter onSelectChip={onSelectChip} className="mt-1 mb-3"/>
+      <TimeFilter onSelectChip={handleChipSelection} className="mt-1" />
       {photoGroup.length ? (
-        <PhotoGrid photoGroup={photoGroup} isLoading={isLoading} />
+        <PhotoGrid photoGroup={photoGroup} isLoadingPhotos={isLoadingPhotos} />
       ) : (
-        <Empty />
+        <EmptyGrid />
+      )}
+
+      {showProgress && (
+        <UploadProgress
+          totalFiles={5}
+          actualPercentage={uploadProgress}
+          changeShowProgress={changeShowProgress}
+          totalPercentage={100}
+          totalSizeMb={200}
+        />
       )}
     </div>
   );
 }
 
-function Empty() {
+function EmptyGrid() {
   return (
-    <div className="flex flex-col justify-center items-center text-center mx-4 mt-10">
+    <div className="flex relative flex-col justify-center items-center text-center mx-4 mt-10 overflow-clip">
       <div className="bg-primary-light p-4 rounded">
         <Images size={28} className="text-primary-dark" />
       </div>
